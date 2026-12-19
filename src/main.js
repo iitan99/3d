@@ -347,7 +347,7 @@ function buildCliff() {
 
 function buildWarrior() {
   hero = new THREE.Group();
-  hero.position.set(0, 0.55, 0.45);
+  hero.position.set(0, 1.8, 0.45);
   scene.add(hero);
 
   const steel = material(0x303b49, 0.32, 0.78);
@@ -404,7 +404,7 @@ function buildWarrior() {
   capeMesh.rotation.x = 0.05;
 
   const sword = new THREE.Group();
-  sword.position.set(1.12, 0, -0.28);
+  sword.position.set(1.12, -0.45, -0.28);
   sword.rotation.z = -0.035;
   hero.add(sword);
   const bladeMat = new THREE.MeshStandardMaterial({
