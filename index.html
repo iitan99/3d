@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b13">
+  <meta name="description" content="THE LAST WARRIOR — a real-time cinematic fantasy scene.">
+  <title>THE LAST WARRIOR — Scene 01</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <main id="experience" aria-label="The Last Warrior cinematic experience">
+    <canvas id="world" aria-label="Animated three-dimensional fantasy landscape"></canvas>
+    <div class="letterbox letterbox-top"></div>
+    <div class="letterbox letterbox-bottom"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span>ASHEN&nbsp;REALMS</span>
+    </div>
+
+    <section class="title-card" id="titleCard" aria-live="polite">
+      <p class="eyebrow">A CINEMATIC FANTASY • CHAPTER 01</p>
+      <h1>THE LAST<br><span>WARRIOR</span></h1>
+      <div class="title-rule"><i></i><b>✦</b><i></i></div>
+      <p class="story" id="story">When the last skyfire fell, the kingdoms forgot the dawn.<br>But one warrior refused to let the light die.</p>
+    </section>
+
+    <div class="scene-label">
+      <span class="scene-number">01</span>
+      <span class="scene-copy"><b>THE ASHEN KINGDOM</b><small>THE SILENCE BEFORE THE STORM</small></span>
+    </div>
+
+    <div class="controls">
+      <span class="status"><i></i> CINEMATIC SEQUENCE</span>
+      <button id="replay" type="button" aria-label="Replay scene"><span>↻</span> REPLAY SCENE</button>
+    </div>
+    <div class="progress-track"><div id="progress"></div></div>
+
+    <div class="fallback" id="fallback" role="alert">
+      <strong>This scene needs WebGL.</strong>
+      <span>Open it in an up-to-date browser with hardware acceleration enabled.</span>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
