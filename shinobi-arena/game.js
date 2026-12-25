@@ -66,14 +66,14 @@ for(let i=0;i<70;i++){const m=new THREE.Mesh(dustGeo,new THREE.MeshBasicMaterial
 const sparks=[];
 function burstAt(pos,color){for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.055,5,5),new THREE.MeshBasicMaterial({color,transparent:true}));m.position.copy(pos);scene.add(m);const v=new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5);sparks.push({mesh:m,v,life:.55})}}
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let moveX=0,moveY=0,matchTime=99,ended=false,roundStarted=false;
+let moveX=0,moveY=0,matchTime=99,ended=false,roundStarted=false,touchGuard=false;
 const stick=document.querySelector('#stick'),stickWrap=document.querySelector('.stick-wrap');let stickPointer=null;
 stickWrap.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickWrap.setPointerCapture(e.pointerId);updateStick(e)});
 stickWrap.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)updateStick(e)});
 function updateStick(e){const r=stickWrap.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=35,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
 function releaseStick(e){if(e.pointerId===stickPointer){stickPointer=null;moveX=moveY=0;stick.style.transform='translate(0,0)'}}
 stickWrap.addEventListener('pointerup',releaseStick);stickWrap.addEventListener('pointercancel',releaseStick);
-function setAction(name,down){if(name==='guard')p1.guard=down;if(name==='strike'&&down)strike(p1,p2);if(name==='burst'&&down)chakraBurst(p1,p2)}
+function setAction(name,down){if(name==='guard')touchGuard=down;if(name==='strike'&&down)strike(p1,p2);if(name==='burst'&&down)chakraBurst(p1,p2)}
 document.querySelectorAll('[data-action]').forEach(b=>{const n=b.dataset.action;b.addEventListener('pointerdown',e=>{e.preventDefault();setAction(n,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(n==='guard')setAction(n,false)}))});
 function strike(a,b){if(ended||a.attack>0||a.stun>0)return;a.attack=.38;if(a.chakra<0)return;const d=a.root.position.distanceTo(b.root.position);if(d<3.25){const blocked=b.guard;const damage=blocked?4:11;b.health=Math.max(0,b.health-damage);if(!blocked){b.stun=.22;burstAt(b.root.position.clone().add(new THREE.Vector3(0,1.5,0)),0x9bdcff)}else burstAt(b.root.position.clone().add(new THREE.Vector3(0,1.5,0)),0xa8c7e8)}}
 function chakraBurst(a,b){if(ended||a.chakra<28||a.attack>0)return;a.chakra-=28;a.attack=.62;a.aura.material.opacity=.5;burstAt(a.root.position.clone().add(new THREE.Vector3(0,1.5,0)),a.side===1?0x5dcaff:0xff6575);if(a.root.position.distanceTo(b.root.position)<5){b.health=Math.max(0,b.health-(b.guard?7:18));if(!b.guard)b.stun=.48}}
@@ -82,7 +82,7 @@ document.querySelector('#reset').addEventListener('click',reset);
 function reset(){p1.health=p2.health=100;p1.chakra=p2.chakra=100;p1.stun=p2.stun=p1.attack=p2.attack=0;p1.root.position.set(-3.3,0,1.2);p2.root.position.set(3.3,0,-1.2);matchTime=99;ended=false;roundStarted=true;document.querySelector('#callout').style.opacity=0;hud()}
 document.querySelector('#replay').addEventListener('click',reset);
 function updateFighter(p,dt,other,isPlayer){if(p.stun>0)p.stun-=dt;if(p.attack>0)p.attack-=dt;if(p.hitFlash>0)p.hitFlash-=dt;p.aura.material.opacity=Math.max(0,p.aura.material.opacity-dt*1.8);p.chakra=Math.min(100,p.chakra+dt*2.4);
- let dx=0,dz=0;if(isPlayer){dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+moveY;if(keys.j){keys.j=false;strike(p,other)}if(keys.l){keys.l=false;chakraBurst(p,other)}p.guard=!!keys.k||p.guard}
+ let dx=0,dz=0;if(isPlayer){dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+moveY;if(keys.j){keys.j=false;strike(p,other)}if(keys.l){keys.l=false;chakraBurst(p,other)}p.guard=!!keys.k||touchGuard}
  else {const diff=new THREE.Vector3().subVectors(p.root.position,other.root.position);const d=diff.length();if(d>2.5){dx=-Math.sign(diff.x)*.35;dz=-Math.sign(diff.z)*.35}if(d<2.9&&Math.random()<dt*.7)strike(p,other);if(d<4.3&&p.chakra>40&&Math.random()<dt*.12)chakraBurst(p,other)}
  if(p.stun<=0){const len=Math.hypot(dx,dz);if(len>0){p.root.position.x+=dx/Math.max(1,len)*dt*4.1;p.root.position.z+=dz/Math.max(1,len)*dt*4.1;p.body.position.y=Math.abs(Math.sin(performance.now()*.012))*0.035;}}
  p.root.position.x=THREE.MathUtils.clamp(p.root.position.x,-7.5,7.5);p.root.position.z=THREE.MathUtils.clamp(p.root.position.z,-6.5,6.5);
