@@ -1,0 +1,58 @@
+name: Build Ludo & Snakes APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ludo-snakes/ludo_snakes_project.zip"
+      - ".github/workflows/build-ludo-snakes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Extract app source
+        run: |
+          test -f ludo-snakes/ludo_snakes_project.zip
+          mkdir -p "$RUNNER_TEMP/ludo-source"
+          unzip -q ludo-snakes/ludo_snakes_project.zip -d "$RUNNER_TEMP/ludo-source"
+          test -f "$RUNNER_TEMP/ludo-source/ludo_snakes/pubspec.yaml"
+          echo "APP_DIR=$RUNNER_TEMP/ludo-source/ludo_snakes" >> "$GITHUB_ENV"
+
+      - name: Resolve Flutter dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter pub get
+
+      - name: Analyze Flutter project
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter analyze
+
+      - name: Build release APK
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ludo-snakes-release-apk
+          path: ${{ env.APP_DIR }}/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
